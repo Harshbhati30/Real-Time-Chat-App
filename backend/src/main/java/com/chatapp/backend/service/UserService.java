@@ -1,5 +1,6 @@
 package com.chatapp.backend.service;
 
+import com.chatapp.backend.dto.LoginRequest;
 import com.chatapp.backend.dto.RegisterRequest;
 import com.chatapp.backend.dto.UserResponse;
 import com.chatapp.backend.entity.User;
@@ -36,6 +37,24 @@ public class UserService {
                 .email(savedUser.getEmail())
                 .online(savedUser.getOnline())
                 .lastSeen(savedUser.getLastSeen())
+                .build();
+    }
+
+    public UserResponse login(LoginRequest request) {
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+
+        return UserResponse.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .email(user.getEmail())
+                .online(user.getOnline())
+                .lastSeen(user.getLastSeen())
                 .build();
     }
 }
