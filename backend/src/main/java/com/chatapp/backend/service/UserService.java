@@ -1,10 +1,12 @@
 package com.chatapp.backend.service;
 
+import com.chatapp.backend.dto.AuthResponse;
 import com.chatapp.backend.dto.LoginRequest;
 import com.chatapp.backend.dto.RegisterRequest;
 import com.chatapp.backend.dto.UserResponse;
 import com.chatapp.backend.entity.User;
 import com.chatapp.backend.repository.UserRepository;
+import com.chatapp.backend.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
 
     public UserResponse register(RegisterRequest request) {
 
@@ -40,7 +43,7 @@ public class UserService {
                 .build();
     }
 
-    public UserResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
@@ -49,12 +52,19 @@ public class UserService {
             throw new IllegalArgumentException("Invalid email or password");
         }
 
-        return UserResponse.builder()
+        String token = jwtUtil.generateToken(user.getId(), user.getEmail());
+
+        UserResponse userResponse = UserResponse.builder()
                 .id(user.getId())
                 .name(user.getName())
                 .email(user.getEmail())
                 .online(user.getOnline())
                 .lastSeen(user.getLastSeen())
+                .build();
+
+        return AuthResponse.builder()
+                .token(token)
+                .user(userResponse)
                 .build();
     }
 }

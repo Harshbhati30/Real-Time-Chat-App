@@ -1,5 +1,6 @@
 package com.chatapp.backend.controller;
 
+import com.chatapp.backend.dto.AuthResponse;
 import com.chatapp.backend.dto.LoginRequest;
 import com.chatapp.backend.dto.RegisterRequest;
 import com.chatapp.backend.dto.UserResponse;
@@ -24,8 +25,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request) {
-        UserResponse response = userService.login(request);
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+        AuthResponse response = userService.login(request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }
